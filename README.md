@@ -1,45 +1,130 @@
-[فارسی](README.fa.md) · [English](README.md)
+<div align="center">
 
-# ArvanCloud Wildcard TLS
+# 🔐 Arvan Wildcard SSL
 
-Issue and automatically renew Let's Encrypt wildcard certificates on Ubuntu using ArvanCloud DNS. The installer creates one certificate per domain and supports the default PasarGuard Docker layout.
+<p dir="rtl"><strong>صدور و تمدید خودکار گواهی SSL برای دامنه‌ها و زیردامنه‌های آروان‌کلاد</strong></p>
 
-## Quick start
+<p dir="rtl">یک بار راه‌اندازی کنید؛ تمدید گواهی‌ها را به اسکریپت بسپارید.</p>
 
-Run the installer from an interactive terminal on your Ubuntu server.
+![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=flat-square&logo=ubuntu&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Let's Encrypt](https://img.shields.io/badge/Let's%20Encrypt-003A70?style=flat-square&logo=letsencrypt&logoColor=white)
+![DNS-01](https://img.shields.io/badge/DNS--01-0E7490?style=flat-square)
+![Auto Renewal](https://img.shields.io/badge/Auto%20Renewal-16A34A?style=flat-square)
+![PasarGuard](https://img.shields.io/badge/PasarGuard-Compatible-6366F1?style=flat-square)
+
+[راهنمای فارسی](#fa) • [English Documentation](#en)
+
+</div>
+
+---
+
+<a name="fa"></a>
+<div dir="rtl" align="right">
+
+## 📖 معرفی پروژه
+
+اگر مدیریت DNS دامنه‌های شما روی آروان‌کلاد است، با این اسکریپت می‌توانید گواهی رایگان و معتبر **Let's Encrypt** را برای دامنه و تمام زیردامنه‌های یک‌سطحی آن دریافت کنید؛ بدون نیاز به ساخت دستی رکوردهای تأیید مالکیت یا تمدید دستی گواهی‌ها.
+
+اسکریپت با استفاده از رابط برنامه‌نویسی آروان‌کلاد و ابزار `lego`، مراحل صدور گواهی را خودکار انجام می‌دهد. همچنین در صورت شناسایی مسیر پیش‌فرض پاسارگارد، گواهی‌ها را در پوشه قابل دسترس پنل قرار می‌دهد تا بتوانید از آن‌ها در اینباندهای TLS استفاده کنید.
+
+### 🌐 چرا گواهی Wildcard؟
+
+به‌جای دریافت یک گواهی جداگانه برای هر زیردامنه، کافی است دامنه اصلی را وارد کنید. برای مثال، یک گواهی برای دامنه `example.com` نام‌های زیر را پوشش می‌دهد:
+
+</div>
+
+<div dir="ltr">
+
+```text
+example.com + *.example.com
+│
+├── example.com          ✓
+├── panel.example.com    ✓
+├── node1.example.com    ✓
+├── api.example.com      ✓
+└── api.dev.example.com  ✗
+```
+
+</div>
+
+<div dir="rtl" align="right">
+
+برای پوشش زیردامنه‌های عمیق‌تر مانند `api.dev.example.com`، دامنه `dev.example.com` را نیز جداگانه وارد کنید.
+
+## ✨ امکانات
+
+- 🔒 **گواهی رایگان و معتبر:** صدور گواهی برای دامنه اصلی و زیردامنه‌های یک‌سطحی آن.
+- ⚡ **نصب آسان:** راه‌اندازی با یک دستور و نصب خودکار پیش‌نیازهای لازم.
+- 🔄 **تمدید خودکار:** بررسی روزانه گواهی‌ها با تایمر سیستم و تمدید در زمان لازم.
+- 🌍 **پشتیبانی از چند دامنه:** مدیریت چندین دامنه با یک کلید API دارای مجوز کافی.
+- 🛡️ **تأیید مالکیت از طریق DNS:** بدون نیاز به باز کردن پورت ۸۰ برای چالش صدور گواهی یا تغییر وب‌سرور.
+- 🚀 **سازگار با پاسارگارد:** شناسایی مسیر پیش‌فرض پنل و ذخیره گواهی‌ها در پوشه مشترک آن.
+- 📂 **مسیر ثابت فایل‌ها:** بدون نیاز به تغییر مسیر گواهی در تنظیمات سرویس پس از تمدید.
+- 🔑 **محافظت از اطلاعات حساس:** ورود مخفی کلید API، ذخیره محلی با دسترسی محدود و اعتبارسنجی جفت گواهی و کلید قبل از انتشار.
+
+## 📋 پیش‌نیازها
+
+- سرور اوبونتو با معماری `AMD64` یا `ARM64` و سرویس `systemd`.
+- دسترسی به ترمینال تعاملی سرور، ابزار `curl` و دسترسی `root` یا `sudo`.
+- دامنه‌ای که نام‌سرورهای عمومی آن روی آروان‌کلاد تنظیم شده باشند.
+- کلید API آروان‌کلاد با مجوز ایجاد و حذف رکوردهای DNS برای تمام دامنه‌های موردنظر.
+
+[🔑 ساخت و مدیریت کلید API آروان‌کلاد](https://npanel.arvancloud.ir/profile/api-keys)
+
+## 🚀 نصب و راه‌اندازی
+
+دستور زیر را در ترمینال سرور اوبونتو اجرا کنید:
+
+</div>
+
+<div dir="ltr">
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mmdkevin/arvan-wildcard-ssl/main/install.sh | bash
 ```
 
-The installer downloads the certificate script and uses `sudo` when needed. You can review [the installer](install.sh) and [the certificate script](arvan_ssl.py) before running it.
+</div>
 
-Install on an Ubuntu server that meets these requirements.
+<div dir="rtl" align="right">
 
-- An Ubuntu server with `systemd`, `curl`, and root or sudo access. Automatic installation supports AMD64 and ARM64.
-- Domains whose public DNS is managed by ArvanCloud.
-- An [ArvanCloud API key](https://npanel.arvancloud.ir/profile/api-keys) with permission to create and delete DNS records for those domains.
+پس از اجرای دستور، مراحل زیر را انجام دهید:
 
-Enter the number of domains, each domain name, and the API key when prompted. For `example.com`, the certificate covers both `example.com` and `*.example.com`. The wildcard covers one subdomain level. Add `dev.example.com` as another domain if you need to cover `api.dev.example.com`.
+1. تعداد دامنه‌هایی را که نیاز به گواهی دارند وارد کنید.
+2. نام هر دامنه را بدون پروتکل وارد کنید؛ برای مثال `example.com`.
+3. کلید API آروان‌کلاد را وارد کنید (هنگام تایپ نمایش داده نمی‌شود).
 
-Issuance uses DNS-01 and is subject to the Let's Encrypt Subscriber Agreement. [DNS-01 documentation](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) · [Subscriber Agreement](https://letsencrypt.org/repository/)
+پس از تکمیل مراحل، اسکریپت گواهی‌ها را صادر می‌کند، تایمر تمدید را فعال می‌کند و مسیر فایل‌ها را در ترمینال نمایش می‌دهد.
 
-## Certificate paths
+> پیش از اجرا می‌توانید [کد نصاب](install.sh) و [اسکریپت اصلی](arvan_ssl.py) را بررسی کنید. ادامه نصب به معنی پذیرش [شرایط Let's Encrypt](https://letsencrypt.org/repository/) است.
 
-The installer prints the full paths after each successful check.
+## 📁 مسیر ذخیره گواهی‌ها
 
-| Installation | Directory for `example.com` |
+برای هر دامنه یک پوشه مجزا ایجاد می‌شود. مسیرها برای دامنه نمونه به شکل زیر هستند:
+
+| نوع نصب | مسیر پوشه |
 | --- | --- |
-| Standard Ubuntu | `/var/lib/arvan-wildcard/certs/example.com/` |
-| Default PasarGuard installation detected | `/var/lib/pasarguard/arvan-certs/example.com/` |
+| سرور معمولی | `/var/lib/arvan-wildcard/certs/example.com/` |
+| نصب پیش‌فرض پاسارگارد | `/var/lib/pasarguard/arvan-certs/example.com/` |
 
-Use `fullchain.pem` for the certificate chain and `privkey.pem` for the private key. These filenames stay the same after renewal.
+در هر پوشه، دو فایل اصلی در دسترس قرار می‌گیرد:
 
-## PasarGuard TLS inbounds
+| فایل | کاربرد |
+| --- | --- |
+| `fullchain.pem` | گواهی SSL به همراه زنجیره گواهی‌ها |
+| `privkey.pem` | کلید خصوصی گواهی |
 
-With the default PasarGuard Docker layout, the panel's existing mount exposes `/var/lib/pasarguard` inside the container. If you're upgrading from an older version of this script, rerun the installer and press **Enter** at `Change the saved configuration?` to migrate existing certificates. [PasarGuard Docker configuration](https://github.com/PasarGuard/panel/blob/main/docker-compose.yml)
+مسیر این فایل‌ها بعد از تمدید تغییر نمی‌کند.
 
-In the inbound's core configuration, set `streamSettings.security` to `tls` and add the following entry under `streamSettings.tlsSettings.certificates`. Replace `example.com` with the domain you entered during setup. [PasarGuard core configuration](https://docs.pasarguard.org/en/panel/core/)
+## 🚀 استفاده در پنل پاسارگارد (PasarGuard)
+
+در نصب پیش‌فرض داکر پاسارگارد، پوشه `/var/lib/pasarguard` از قبل در اختیار کانتینر پنل قرار دارد. بنابراین با شناسایی این مسیر توسط نصاب، برای همین ساختار پیش‌فرض نیازی به تعریف یک Docker mount جدید نیست.
+
+برای استفاده از گواهی در اینباند، مقدار `streamSettings.security` را روی `tls` قرار دهید و نمونه زیر را به آرایه `streamSettings.tlsSettings.certificates` اضافه کنید:
+
+</div>
+
+<div dir="ltr">
 
 ```json
 {
@@ -48,36 +133,171 @@ In the inbound's core configuration, set `streamSettings.security` to `tls` and 
 }
 ```
 
-If the inbound runs on a separate node, Xray on that node needs access to both files at the configured paths.
+</div>
 
-## Automatic renewal
+<div dir="rtl" align="right">
 
-One systemd timer checks all managed domains daily. The script renews certificates when due and publishes the new files at the same paths. The service that terminates TLS controls when it loads the updated certificate.
+نام `example.com` را در هر دو مسیر با دامنه خود جایگزین کنید. اگر اینباند روی یک نود جداگانه اجرا می‌شود، هر دو فایل باید در مسیر تنظیم‌شده برای Xray روی همان نود قابل خواندن باشند.
 
-### Timer status
+[مستندات تنظیم هسته پاسارگارد](https://docs.pasarguard.org/fa/panel/core/) • [ساختار Docker پنل](https://github.com/PasarGuard/panel/blob/main/docker-compose.yml)
+
+## 🔄 تمدید خودکار گواهی‌ها
+
+پس از نصب، تایمر `systemd` هر روز گواهی‌ها را بررسی می‌کند. در صورت نیاز به تمدید، گواهی جدید و کلید آن پس از اعتبارسنجی در همان مسیرهای قبلی منتشر می‌شوند.
+
+**بررسی وضعیت تایمر:**
+
+</div>
+
+<div dir="ltr">
 
 ```bash
 systemctl list-timers arvan-wildcard-renew.timer
 ```
 
-### Renewal logs
+</div>
+
+<div dir="rtl" align="right">
+
+**مشاهده گزارش‌های تمدید:**
+
+</div>
+
+<div dir="ltr">
 
 ```bash
 sudo journalctl -u arvan-wildcard-renew.service -n 50 --no-pager
 ```
 
-To stop renewal for a domain, delete its whole certificate directory from the applicable path above. Future checks skip that domain. To add it back, rerun the installer, choose to change the saved configuration, and enter every domain you want to manage.
+</div>
 
-## Credentials
+<div dir="rtl" align="right">
 
-The terminal hides the API key as you type. The installer stores it locally in the root-only file `/etc/arvan-wildcard/config.json`. Keep that file and all private keys out of Git.
+**نکته:** سرویس استفاده‌کننده از TLS ممکن است برای خواندن گواهی جدید به بارگذاری مجدد نیاز داشته باشد. این اسکریپت به‌صورت خودکار سرویس پنل یا Xray را ری‌استارت نمی‌کند.
 
-## Troubleshooting
+## ⚙️ تغییر دامنه‌ها و به‌روزرسانی
+
+برای به‌روزرسانی اسکریپت یا تغییر تنظیمات، همان دستور نصب را دوباره اجرا کنید. وقتی سؤال `Change the saved configuration?` نمایش داده شد:
+
+- برای حفظ تنظیمات فعلی، کلید Enter را بزنید. در صورت شناسایی نصب پیش‌فرض پاسارگارد، گواهی‌های قبلی نیز در شرایط عادی به مسیر مشترک منتقل می‌شوند.
+- برای تغییر دامنه‌ها یا کلید API، گزینه `y` را وارد کنید و فهرست کامل دامنه‌هایی را که می‌خواهید مدیریت شوند، ثبت کنید.
+
+برای توقف تمدید یک دامنه، پس از تهیه نسخه پشتیبان و اطمینان از عدم استفاده سرویس‌ها، پوشه گواهی آن دامنه را حذف کنید؛ بررسی‌های بعدی از آن عبور می‌کنند. برای افزودن مجدد دامنه، تنظیمات را با نصاب تغییر دهید.
+
+## 🛡️ امنیت و رفع خطا
+
+کلید API در فایل `/etc/arvan-wildcard/config.json` روی خود سرور با دسترسی محدود به کاربر ریشه ذخیره می‌شود. این فایل و کلیدهای خصوصی گواهی‌ها را در GitHub یا گزارش‌های خطا منتشر نکنید.
+
+| مشکل | راه‌حل |
+| --- | --- |
+| خطای API آروان‌کلاد | مجوز مدیریت رکوردهای DNS را برای همه دامنه‌ها بررسی کنید. |
+| خطای تأیید DNS | نام‌سرورهای عمومی دامنه و گزارش تمدید را بررسی کنید. |
+| خطای پیدا نشدن فایل در پاسارگارد | مسیر نمایش‌داده‌شده توسط نصاب و دسترسی Xray به هر دو فایل را بررسی کنید. |
+
+برای گزارش مشکل، نسخه اوبونتو و بخش مرتبط گزارش خطا را (بدون اطلاعات محرمانه) در [Issues](https://github.com/mmdkevin/arvan-wildcard-ssl/issues) ثبت کنید.
+
+اگر این پروژه برای شما مفید بود، با دادن یک ستاره ⭐ در GitHub از توسعه آن حمایت کنید.
+
+</div>
+
+---
+
+<a name="en"></a>
+
+## 🇬🇧 English Documentation
+
+### 📖 Overview
+
+**Arvan Wildcard SSL** automates Let's Encrypt certificate issuance for domains hosted on ArvanCloud DNS. It uses `lego` and the DNS-01 challenge to obtain and maintain certificates, with built-in support for the default PasarGuard Docker directory layout.
+
+A single certificate covers the requested domain and its first-level subdomains. For example, `example.com` and `*.example.com` cover `panel.example.com`, but not `api.dev.example.com`. To cover the latter, configure `dev.example.com` separately.
+
+### ✨ Features
+
+- Free Let's Encrypt certificates for the domain and its wildcard.
+- Interactive one-command setup on Ubuntu (AMD64 and ARM64).
+- Multiple domains with a single authorized ArvanCloud API key.
+- DNS-01 validation without opening port 80 for certificate issuance.
+- Daily checks and automatic renewal via a persistent systemd timer.
+- PasarGuard shared-directory detection and stable PEM file paths.
+- Hidden API key input, root-only configuration and certificate/key validation before publishing.
+
+### 📋 Requirements
+
+Ubuntu with systemd, curl, an interactive terminal and root or sudo privileges; domains delegated to ArvanCloud DNS; and an [ArvanCloud API key](https://npanel.arvancloud.ir/profile/api-keys) authorized to create and delete DNS records for every managed domain.
+
+### 🚀 Installation
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mmdkevin/arvan-wildcard-ssl/main/install.sh | bash
+```
+
+Enter the number of domains, their names and your API key. The installer sets up the required components and renewal timer, obtains certificates and prints their paths. You can review [install.sh](install.sh) and [arvan_ssl.py](arvan_ssl.py) before execution. Continuing means accepting the [Let's Encrypt Subscriber Agreement](https://letsencrypt.org/repository/).
+
+### 📁 Certificate locations
+
+| Environment | Directory for `example.com` |
+| --- | --- |
+| Standard Ubuntu | `/var/lib/arvan-wildcard/certs/example.com/` |
+| Default PasarGuard layout | `/var/lib/pasarguard/arvan-certs/example.com/` |
+
+Each directory exposes `fullchain.pem` (certificate chain) and `privkey.pem` (private key). Both paths remain stable across renewals.
+
+### 🚀 PasarGuard integration
+
+The default PasarGuard Docker mount exposes `/var/lib/pasarguard` to the panel. Set `streamSettings.security` to `tls` and add this entry to the `streamSettings.tlsSettings.certificates` array:
+
+```json
+{
+  "certificateFile": "/var/lib/pasarguard/arvan-certs/example.com/fullchain.pem",
+  "keyFile": "/var/lib/pasarguard/arvan-certs/example.com/privkey.pem"
+}
+```
+
+Replace `example.com` with your domain. For remote inbounds, both files must be readable by Xray at the configured paths on the node itself.
+
+[Core configuration](https://docs.pasarguard.org/en/panel/core/) • [Docker configuration](https://github.com/PasarGuard/panel/blob/main/docker-compose.yml)
+
+### 🔄 Automatic renewal
+
+A systemd timer checks managed certificates daily and publishes validated replacements when renewal is due. The TLS-serving application may need to reload its certificates; the script does not automatically restart Xray or PasarGuard.
+
+Check the timer:
+
+```bash
+systemctl list-timers arvan-wildcard-renew.timer
+```
+
+View renewal logs:
+
+```bash
+sudo journalctl -u arvan-wildcard-renew.service -n 50 --no-pager
+```
+
+### ⚙️ Updates and configuration
+
+Run the installation command again. At `Change the saved configuration?`, press Enter to keep existing settings (and migrate certificates to the default PasarGuard directory when applicable), or enter `y` to configure the full domain list and API key again.
+
+To skip a domain in future renewals, back up and remove its certificate directory only after confirming no service still depends on it. Reconfigure the installer to add it back.
+
+### 🛡️ Security and troubleshooting
+
+The API key is stored locally in `/etc/arvan-wildcard/config.json` with root-only file permissions. Never commit it or any private key.
 
 | Symptom | What to check |
 | --- | --- |
-| ArvanCloud rejects a DNS request | Check the API key's DNS permissions for every requested domain. |
-| The DNS challenge times out | Check that the domain's authoritative nameservers are set to ArvanCloud and use the renewal log to identify the failing domain. |
-| PasarGuard says a certificate file is missing | Compare the inbound path with the exact path printed by the installer and check it from the host or container running Xray. |
+| ArvanCloud API error | DNS record permissions for all configured domains. |
+| DNS challenge timeout | Authoritative nameservers and renewal logs. |
+| Missing certificate in PasarGuard | Installer output paths and file access from the Xray container or node. |
 
-Open a [GitHub issue](https://github.com/mmdkevin/arvan-wildcard-ssl/issues) with your Ubuntu version and the relevant log lines if the problem persists. Remove API keys and private key material from anything you share.
+Report reproducible problems in [GitHub Issues](https://github.com/mmdkevin/arvan-wildcard-ssl/issues) with your Ubuntu version and relevant logs, after removing secrets.
+
+---
+
+<div align="center">
+
+**Developed by [mmdkevin](https://github.com/mmdkevin)**
+
+[⭐ Star this project](https://github.com/mmdkevin/arvan-wildcard-ssl) • [🐛 Report an issue](https://github.com/mmdkevin/arvan-wildcard-ssl/issues)
+
+</div>
